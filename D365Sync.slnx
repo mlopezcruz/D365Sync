@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/D365Sync.Core/D365Sync.Core.csproj" />
+    <Project Path="src/D365Sync.Worker/D365Sync.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/D365Sync.Tests/D365Sync.Tests.csproj" />
+  </Folder>
+</Solution>
