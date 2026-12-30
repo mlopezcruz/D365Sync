@@ -7,13 +7,14 @@ using System.Net;
 
 namespace D365Sync.Core;
 
-public sealed record Account(Guid AccountId, string? Name, string? AccountNumber, string? Telephone1);
+public sealed record Account(Guid AccountId, string? Name, string? AccountNumber, string? Telephone1, string? Address1_City);
 
 public sealed record WhoAmIResponse(Guid UserId, Guid BusinessUnitId, Guid OrganizationId);
 
 public sealed record ODataPage<T>(
     List<T> Value,
     [property: JsonPropertyName("@odata.nextLink")] string? NextLink);
+
 
 public enum UpsertResult { Created, Updated }
 
@@ -70,5 +71,14 @@ public sealed class DataverseClient(HttpClient http)
         var body = await response.Content.ReadAsStringAsync(ct);
         throw new HttpRequestException(
             $"Dataverse returned {(int)response.StatusCode}: {body}", null, response.StatusCode);
+    }
+
+    // Returns null if the row no longer exists (deleted after the event fired).
+    public async Task<T?> GetByIdAsync<T>(string entitySet, Guid id, string select, CancellationToken ct = default)
+    {
+        using var response = await http.GetAsync($"{entitySet}({id})?$select={select}", ct);
+        if (response.StatusCode == HttpStatusCode.NotFound) return default;
+        await EnsureSuccessAsync(response, ct);
+        return await response.Content.ReadFromJsonAsync<T>(Json, ct);
     }
 }
